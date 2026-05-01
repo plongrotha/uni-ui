@@ -1,0 +1,100 @@
+<div class="p-6">
+  <h1 class="text-3xl font-bold text-gray-800 mb-6">Dashboard</h1>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+      <div class="flex items-center">
+        <div class="p-3 bg-blue-100 rounded-full">
+          <span class="text-blue-600 text-2xl">👥</span>
+        </div>
+        <div class="ml-4">
+          <p class="text-sm text-gray-600">Total Students</p>
+          <p
+            class="text-2xl font-semibold text-gray-800"
+            *ngIf="teacher$ | async as teachers"
+          >
+            {{ teachers.data }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+      <div class="flex items-center">
+        <div class="p-3 bg-green-100 rounded-full">
+          <span class="text-green-600 text-2xl">📚</span>
+        </div>
+        <div class="ml-4">
+          <p class="text-sm text-gray-600">Total Courses</p>
+          <p
+            class="text-2xl font-semibold text-gray-800"
+            *ngIf="course$ | async as courses"
+          >
+            {{ courses.data }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+      <div class="flex items-center">
+        <div class="p-3 bg-purple-100 rounded-full">
+          <span class="text-purple-600 text-2xl">👨‍🏫</span>
+        </div>
+        <div class="ml-4">
+          <p class="text-sm text-gray-600">Teacher Members</p>
+          <p
+            class="text-2xl font-semibold text-gray-800"
+            *ngIf="teacher$ | async as teachers"
+          >
+            {{ teachers.data }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+      <div class="flex items-center">
+        <div class="p-3 bg-orange-100 rounded-full">
+          <span class="text-orange-600 text-2xl">📊</span>
+        </div>
+        <div class="ml-4">
+          <p class="text-sm text-gray-600">Reports Generated</p>
+          <p class="text-2xl font-semibold text-gray-800">42</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Recent Activity</h2>
+    <div class="space-y-4">
+      <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+        <span class="text-lg mr-3">👤</span>
+        <div>
+          <p class="text-sm font-medium text-gray-800">New student enrolled</p>
+          <p class="text-xs text-gray-600">John Doe joined Computer Science</p>
+        </div>
+        <span class="ml-auto text-xs text-gray-500">2 hours ago</span>
+      </div>
+
+      <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+        <span class="text-lg mr-3">📝</span>
+        <div>
+          <p class="text-sm font-medium text-gray-800">Course updated</p>
+          <p class="text-xs text-gray-600">Data Structures syllabus revised</p>
+        </div>
+        <span class="ml-auto text-xs text-gray-500">5 hours ago</span>
+      </div>
+
+      <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+        <span class="text-lg mr-3">🎓</span>
+        <div>
+          <p class="text-sm font-medium text-gray-800">Graduation ceremony</p>
+          <p class="text-xs text-gray-600">Class of 2024 graduates announced</p>
+        </div>
+        <span class="ml-auto text-xs text-gray-500">1 day ago</span>
+      </div>
+    </div>
+  </div>
+</div>

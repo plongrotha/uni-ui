@@ -1,0 +1,24 @@
+<app-topbar (toggleSidebar)="toggleSidebar()"></app-topbar>
+<div class="flex h-full relative">
+  <!-- Overlay for mobile when sidebar is open -->
+  <div
+    *ngIf="sidebarCollapsed && isMobileMenuOpen"
+    class="fixed inset-0 bg-opacity-50 z-40 md:hidden transition-opacity duration-300 ease-in-out"
+    (click)="closeMobileMenu()"
+  ></div>
+
+  <!-- Sidebar - hidden on mobile, overlay when opened -->
+  <app-sidebar
+    [collapsed]="sidebarCollapsed"
+    [isMobileMenuOpen]="isMobileMenuOpen"
+    class="md:block"
+    [ngClass]="{
+      hidden: !isMobileMenuOpen,
+      'fixed inset-y-0 left-0 z-50': isMobileMenuOpen,
+    }"
+  ></app-sidebar>
+
+  <main class="flex-1 bg-gray-50 overflow-auto transition-all duration-300">
+    <router-outlet></router-outlet>
+  </main>
+</div>

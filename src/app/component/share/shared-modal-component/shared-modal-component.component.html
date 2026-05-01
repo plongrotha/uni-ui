@@ -1,0 +1,33 @@
+<div
+  *ngIf="showModal"
+  class="fixed inset-0 flex items-center justify-center z-50"
+  style="backdrop-filter: blur(6px); background: rgba(37, 99, 235, 0.25)"
+>
+  <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
+    <h2 class="text-xl font-bold mb-4">{{ title }}</h2>
+
+    <form (ngSubmit)="submit()">
+      <div *ngFor="let field of fields" class="mb-4">
+        <label class="block text-gray-700 mb-1" [for]="field.key">
+          {{ field.label }}
+        </label>
+        <input
+          [id]="field.key"
+          [type]="field.type"
+          [(ngModel)]="model[field.key]"
+          [name]="field.key"
+          class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+          [placeholder]="field.placeholder"
+          required
+        />
+      </div>
+
+      <div class="flex justify-end mt-4 gap-2">
+        <app-button variant="primary" type="submit"> Save </app-button>
+        <app-button variant="secondary" (clicked)="cancel()">
+          Cancel
+        </app-button>
+      </div>
+    </form>
+  </div>
+</div>

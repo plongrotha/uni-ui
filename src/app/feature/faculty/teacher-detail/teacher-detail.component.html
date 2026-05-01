@@ -1,0 +1,163 @@
+<div class="p-6 w-full">
+  <app-alert-component
+    *ngIf="alertData.show"
+    [type]="alertData.type"
+    [message]="alertData.message"
+    (close)="alertData.show = false"
+    class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md"
+  >
+  </app-alert-component>
+
+  <!-- Header: Faculty Name & Actions -->
+  <div class="mb-4 sm:flex justify-start">
+    <app-button [ngClass]="'btn-small'" (click)="goBack()"> Back </app-button>
+  </div>
+  <div
+    class="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-4"
+  >
+    <h1 class="text-3xl font-bold text-gray-800">Faculty Detail</h1>
+    <div class="flex items-center gap-3 w-full md:w-auto justify-end">
+      <input
+        type="text"
+        class="border border-gray-300 rounded-lg px-4 py-2 w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-400"
+        placeholder="Search Department..."
+        [(ngModel)]="searchTerm"
+      />
+      <button
+        class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg"
+        (click)="onCreate()"
+      >
+        Add Department
+      </button>
+    </div>
+  </div>
+
+  <!-- Faculty Info Card -->
+  <div
+    class="bg-white p-6 rounded-lg shadow border border-gray-200 mb-6 w-full"
+  >
+    <div class="flex items-center space-x-4 mb-4">
+      <div
+        class="w-16 h-16 rounded-full flex items-center justify-center bg-blue-500 text-white font-bold text-xl overflow-hidden"
+      >
+        <img
+          *ngIf="selectedTeacher.imageUrl"
+          src="{{ selectedTeacher.imageUrl }}"
+          alt="{{ selectedTeacher.firstName }} {{ selectedTeacher.lastName }}"
+          class="w-full h-full object-cover"
+          style="image-rendering: auto"
+        />
+        <span *ngIf="!selectedTeacher.imageUrl">
+          {{
+            selectedTeacher.firstName.charAt(0) +
+              selectedTeacher.lastName.split(" ").slice(-1)[0].charAt(0)
+              | uppercase
+          }}
+        </span>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-gray-800">
+          {{
+            selectedTeacher.lastName.charAt(0).toUpperCase() +
+              selectedTeacher.lastName.slice(1)
+          }}
+          {{
+            selectedTeacher.firstName.charAt(0).toUpperCase() +
+              selectedTeacher.firstName.slice(1)
+          }}
+        </h2>
+        <p class="text-sm text-gray-500">
+          Code: {{ selectedTeacher.teacherId }}
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Teacher Info</h3>
+        <p>
+          Status:
+          <span class="text-green-600 font-medium">{{
+            selectedTeacher.gender
+          }}</span>
+        </p>
+        <p>Join At: {{ selectedTeacher.createdAt | date: "mediumDate" }}</p>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Summary</h3>
+        <p>
+          Total Courses:
+          <span class="font-bold">{{ teacherCourse?.courses?.length }}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Departments Grid -->
+
+  <div>
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">Courses Teaching</h2>
+  </div>
+  <div
+    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 w-full"
+  >
+    <div
+      *ngFor="let course of teacherCourse?.courses"
+      class="bg-white p-4 rounded-lg shadow border border-gray-200 hover:shadow-lg transition-shadow duration-200 flex flex-col"
+    >
+      <div class="mb-3">
+        <h4 class="text-xl font-semibold text-gray-800">
+          {{ course.courseName }}
+        </h4>
+      </div>
+
+      <div class="flex gap-2 pt-3 border-t border-gray-100">
+        <button
+          (click)="onClickRemove(course.courseId)"
+          class="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-md hover:bg-red-100 transition-colors duration-200"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+            ></path>
+          </svg>
+          Remove
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Departments Placeholder -->
+  <div
+    *ngIf="!teacherCourse || teacherCourse.courses.length === 0"
+    class="text-center text-gray-500 py-10"
+  >
+    No courses assigned to this teacher.
+  </div>
+  <app-confirmation-dialog
+    [isVisible]="showRemoveDialog"
+    [title]="'Remove Course'"
+    [message]="
+      'Are you sure you want to remove this course from <strong>' +
+      selectedTeacher.firstName +
+      ' ' +
+      selectedTeacher.lastName +
+      '</strong>? This action cannot be undone.'
+    "
+    [confirmText]="'Remove'"
+    [cancelText]="'Cancel'"
+    [confirmButtonClass]="'bg-red-500 hover:bg-red-600'"
+    (onConfirm)="confirmRemove()"
+    (onCancel)="cancelRemove()"
+  >
+  </app-confirmation-dialog>
+</div>

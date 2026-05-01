@@ -1,1 +1,40 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+/* @import "ng-zorro-antd/ng-zorro-antd.min.css"; */
+body {
+  zoom: 0.8;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/* @layer library, base, custom;
+
+@layer library {
+  @import "ng-zorro-antd/ng-zorro-antd.min.css";
+}
+
+@layer base {
+  @import "tailwindcss";
+}
+
+@layer custom {
+  body {
+    zoom: 0.8;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #ffffff;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+} */

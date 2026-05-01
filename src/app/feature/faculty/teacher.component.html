@@ -1,0 +1,606 @@
+<div class="p-6">
+  <app-alert-component
+    *ngIf="alertData.show"
+    [type]="alertData.type"
+    [message]="alertData.message"
+    (close)="alertData.show = false"
+    class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md"
+  >
+  </app-alert-component>
+  <div
+    class="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-4"
+  >
+    <h1 class="text-3xl font-bold text-gray-800">Teachers</h1>
+    <div class="flex gap-2 w-full md:w-auto">
+      <input
+        type="text"
+        class="border text-base border-gray-300 rounded-lg px-4 py-2 w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-400"
+        placeholder="Search teacher..."
+        [(ngModel)]="searchTerm"
+      />
+
+      <select
+        [(ngModel)]="selectedGender"
+        (change)="onGenderChange()"
+        class="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white cursor-pointer"
+      >
+        <option value="">All Genders</option>
+        <option *ngFor="let gender of genders" [value]="gender">
+          {{ gender }}
+        </option>
+      </select>
+      <button
+        (click)="clickCreateTeacher()"
+        class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 sm:px-6 rounded-lg whitespace-nowrap flex items-center gap-2 touch-manipulation"
+      >
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 4v16m8-8H4"
+          ></path>
+        </svg>
+        <span class="hidden sm:inline">Add New Teacher</span>
+        <span class="sm:hidden">Add</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Faculty Cards Grid (using fetched faculty data) -->
+  <div
+    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-4 md:px-8"
+  >
+    <div
+      *ngFor="let teacher of teacherFilter"
+      class="bg-white p-4 rounded-lg shadow border border-gray-200 hover:shadow-lg transition-shadow duration-200"
+    >
+      <div class="flex justify-between items-start mb-4 gap-2">
+        <div class="flex items-center min-w-0 flex-1">
+          <div
+            class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold mr-3 text-lg bg-linear-to-br from-blue-500 to-blue-700 shadow shrink-0 overflow-hidden"
+          >
+            <img
+              *ngIf="teacher.imageUrl"
+              src="{{ teacher.imageUrl }}"
+              alt="{{ teacher.firstName }} {{ teacher.lastName }}"
+              class="w-full h-full object-cover"
+              style="image-rendering: auto"
+            />
+            <span *ngIf="!teacher.imageUrl">
+              {{
+                teacher.firstName.charAt(0) +
+                  teacher.lastName.split(" ").slice(-1)[0].charAt(0) | uppercase
+              }}
+            </span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3
+              class="text-lg font-semibold text-gray-800 leading-tight truncate"
+            >
+              {{
+                teacher.firstName.charAt(0).toUpperCase() +
+                  teacher.firstName.slice(1)
+              }}
+              {{
+                teacher.lastName.charAt(0).toUpperCase() +
+                  teacher.lastName.slice(1)
+              }}
+            </h3>
+            <p class="text-sm text-gray-500 truncate">
+              ID: TC{{ teacher.teacherId }}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex gap-1 sm:gap-2 shrink-0">
+          <button
+            (click)="onEditClick(teacher)"
+            class="flex items-center justify-center gap-1 px-2 py-2 sm:px-3 sm:py-1.5 text-sm font-medium text-blue-600 bg-blue-50 rounded-md hover:bg-blue-100 transition-colors cursor-pointer duration-200 min-w-10 touch-manipulation"
+            title="Edit"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+              ></path>
+            </svg>
+            <span class="hidden sm:inline">Edit</span>
+          </button>
+          <button
+            class="flex items-center justify-center gap-1 px-2 py-2 sm:px-3 sm:py-1.5 text-sm font-medium text-reed-md hover:bg-red-100 transition-colors cursor-pointer duration-200 min-w-10 touch-manipulation"
+            title="Delete"
+            (click)="onDeleteClick(teacher)"
+          >
+            <svg class="w-5 h-5" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              ></path>
+            </svg>
+            <span class="hidden sm:inline">Delete</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2 text-sm text-gray-600">
+        <p class="flex items-center gap-2">
+          Gender:
+          <span
+            class="px-2 py-0.5 rounded-full text-xs font-medium"
+            [ngClass]="
+              teacher.gender === 'MALE'
+                ? 'bg-blue-100 text-blue-700'
+                : 'bg-red-100 text-red-700'
+            "
+          >
+            {{ teacher.gender }}
+          </span>
+        </p>
+        <p>Position : {{ teacher.position || "Not specified" }}</p>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-gray-100 flex justify-end">
+        <app-button
+          [type]="'button'"
+          [variant]="'primary'"
+          [routerLink]="['/teacher', teacher.teacherId]"
+          class="w-full sm:w-auto"
+        >
+          View Detail
+        </app-button>
+      </div>
+    </div>
+
+    <div
+      *ngIf="teacherFilter.length === 0"
+      class="col-span-full text-center text-gray-500 py-10"
+    >
+      No teacher data available.
+    </div>
+  </div>
+
+  <!-- Pagination Controls -->
+  <div
+    *ngIf="totalElements > 0"
+    class="flex flex-col md:flex-row justify-between items-center mt-6 px-4 md:px-8 gap-4"
+  >
+    <!-- Page Size Selector -->
+    <div class="flex items-center gap-2">
+      <label class="text-sm text-gray-600">Items per page:</label>
+      <select
+        [(ngModel)]="pageSize"
+        (change)="changePageSize(pageSize)"
+        class="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+      >
+        <option [value]="5">5</option>
+        <option [value]="10">10</option>
+        <option [value]="20">20</option>
+        <option [value]="50">50</option>
+      </select>
+    </div>
+
+    <!-- Pagination Info -->
+    <div class="text-sm text-gray-600">
+      Showing {{ getStartIndex() }} to {{ getEndIndex() }} of
+      {{ totalElements }} entries
+    </div>
+
+    <!-- Page Navigation -->
+    <div class="flex items-center gap-2 mb-3">
+      <button
+        (click)="goToPage(0)"
+        [disabled]="currentPage === 0"
+        class="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        First
+      </button>
+      <button
+        (click)="previousPage()"
+        [disabled]="currentPage === 0"
+        class="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Previous
+      </button>
+
+      <div class="flex gap-1">
+        <button
+          *ngFor="let page of getPageNumbers()"
+          (click)="goToPage(page)"
+          [class.bg-blue-500]="page === currentPage"
+          [class.text-white]="page === currentPage"
+          class="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50"
+        >
+          {{ page + 1 }}
+        </button>
+      </div>
+
+      <button
+        (click)="nextPage()"
+        [disabled]="currentPage >= totalPages - 1"
+        class="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Next
+      </button>
+      <button
+        (click)="goToPage(totalPages - 1)"
+        [disabled]="currentPage >= totalPages - 1"
+        class="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Last
+      </button>
+    </div>
+  </div>
+  <!-- <app-shared-modal-component
+    [title]="'Add New Teacher'"
+    [showModal]="showModal"
+    [fields]="teacherFields"
+    [model]="teacherRequest"
+    (onSave)="handleSave($event)"
+    (onClose)="showModal = false"
+  ></app-shared-modal-component> -->
+
+  <!-- <app-shared-modal-component
+    [title]="'Update Teacher'"
+    [showModal]="isShowUpdateForm"
+    [fields]="updateFields"
+    [model]="teacherUpdateRequest"
+    (onSave)="handleUpdateSave($event)"
+    (onClose)="isShowUpdateForm = false"
+  ></app-shared-modal-component> -->
+
+  <app-confirmation-dialog
+    [title]="'Delete Teacher'"
+    [isVisible]="showDeleteDialog"
+    [message]="
+      'Are you sure you want to delete <strong>' +
+      teacherToDelete?.firstName +
+      ' ' +
+      teacherToDelete?.lastName +
+      '</strong>? This action cannot be undone.'
+    "
+    [confirmText]="'Delete'"
+    [cancelText]="'Cancel'"
+    [confirmButtonClass]="'bg-red-500 hover:bg-red-600'"
+    (onConfirm)="confirmDelete()"
+    (onCancel)="cancelDelete()"
+  >
+  </app-confirmation-dialog>
+
+  <!-- update -->
+  <div
+    *ngIf="isShowUpdateForm"
+    class="fixed inset-0 flex items-center justify-center z-50"
+    style="backdrop-filter: blur(1px); background: rgba(170, 170, 170, 0.25)"
+  >
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl relative">
+      <h2 class="text-xl font-bold mb-6 text-gray-800">
+        Update Teacher Information
+      </h2>
+
+      <form>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="firstName"
+              >First Name</label
+            >
+            <input
+              id="firstName"
+              name="firstName"
+              type="text"
+              [(ngModel)]="teacherUpdateRequest.firstName"
+              class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+              required
+            />
+          </div>
+
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="lastName"
+              >Last Name</label
+            >
+            <input
+              id="lastName"
+              name="lastName"
+              type="text"
+              [(ngModel)]="teacherUpdateRequest.lastName"
+              class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+              required
+            />
+          </div>
+
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="gender"
+              >Gender</label
+            >
+            <select
+              id="gender"
+              name="gender"
+              [(ngModel)]="teacherUpdateRequest.gender"
+              class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+            >
+              <option [ngValue]="0">Select Gender</option>
+              <!-- <ng-content *ngIf="gender$ | async as genders">
+                <option *ngFor="let gender of genders.data" [ngValue]="gender">
+                  {{ gender }}
+                </option>
+              </ng-content> -->
+              <ng-content>
+                <option *ngFor="let gender of genders" [ngValue]="gender">
+                  {{ gender }}
+                </option>
+              </ng-content>
+            </select>
+          </div>
+
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="dob"
+              >Date of Birth</label
+            >
+            <input
+              id="dob"
+              name="dob"
+              type="date"
+              [(ngModel)]="teacherUpdateRequest.dob"
+              class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+            />
+          </div>
+
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="email"
+              >Email Address</label
+            >
+            <input
+              id="email"
+              name="email"
+              type="email"
+              [(ngModel)]="teacherUpdateRequest.email"
+              class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+              required
+            />
+          </div>
+
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="phone"
+              >Phone Number</label
+            >
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              [(ngModel)]="teacherUpdateRequest.phone"
+              class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+            />
+          </div>
+
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="position"
+              >Position</label
+            >
+            <input
+              id="position"
+              name="position"
+              type="text"
+              [(ngModel)]="teacherUpdateRequest.position"
+              class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label
+            class="block text-sm font-medium text-gray-700 mb-1"
+            for="address"
+            >Address</label
+          >
+          <textarea
+            id="address"
+            name="address"
+            rows="2"
+            [(ngModel)]="teacherUpdateRequest.address"
+            class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+          ></textarea>
+        </div>
+
+        <div class="flex justify-end mt-8 gap-3">
+          <app-button variant="secondary" (click)="onCencelUpdate()">
+            Cancel
+          </app-button>
+          <app-button
+            variant="primary"
+            type="submit"
+            (click)="handleUpdateSave($event)"
+          >
+            Update Teacher
+          </app-button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- create -->
+  <div
+    *ngIf="isOpenCreateModal"
+    class="fixed inset-0 flex items-center justify-center z-50"
+    style="backdrop-filter: blur(1px); background: rgba(170, 170, 170, 0.25)"
+  >
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl relative">
+      <h2 class="text-xl font-bold mb-6 text-gray-800">Register New Teacher</h2>
+
+      <form (ngSubmit)="onCreateTeacher()">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="firstName"
+              >First Name</label
+            >
+            <input
+              id="firstName"
+              type="text"
+              name="firstName"
+              [(ngModel)]="teacherRequest.firstName"
+              placeholder="Enter first name"
+              class="w-full text-base border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+              required
+            />Enter
+          </div>
+
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="lastName"
+              >Last Name</label
+            >
+            <input
+              id="lastName"
+              type="text"
+              name="lastName"
+              placeholder="Enter last name"
+              [(ngModel)]="teacherRequest.lastName"
+              class="w-full border text-base border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+              required
+            />
+          </div>
+
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="gender"
+              >Gender</label
+            >
+            <select
+              id="gender"
+              name="gender"
+              [(ngModel)]="teacherRequest.gender"
+              class="w-full text-base border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+            >
+              <option [ngValue]="0">Select Gender</option>
+              <ng-content>
+                <option *ngFor="let gender of genders" [ngValue]="gender">
+                  {{ gender }}
+                </option>
+              </ng-content>
+            </select>
+          </div>
+
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="dob"
+              >Date of Birth</label
+            >
+            <input
+              id="dob"
+              type="date"
+              name="dob"
+              [(ngModel)]="teacherRequest.dob"
+              class="w-full text-base border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+            />
+          </div>
+
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="email"
+              >Email Address</label
+            >
+            <input
+              id="email"
+              type="email"
+              name="email"
+              placeholder="Enter email address"
+              [(ngModel)]="teacherRequest.email"
+              class="w-full text-base border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+              required
+            />
+          </div>
+
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="phone"
+              >Phone Number</label
+            >
+            <input
+              id="phone"
+              type="tel"
+              name="phone"
+              placeholder="Enter phone number"
+              [(ngModel)]="teacherRequest.phone"
+              class="w-full text-base border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+            />
+          </div>
+
+          <div class="mb-2">
+            <label
+              class="block text-sm font-medium text-gray-700 mb-1"
+              for="position"
+              >Position</label
+            >
+            <input
+              id="position"
+              type="text"
+              name="position"
+              placeholder="Enter position"
+              [(ngModel)]="teacherRequest.position"
+              class="w-full text-base border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label
+            class="block text-sm font-medium text-gray-700 mb-1"
+            for="address"
+            >Address</label
+          >
+          <textarea
+            id="address"
+            name="address"
+            rows="2"
+            placeholder="Enter address"
+            [(ngModel)]="teacherRequest.address"
+            class="w-full text-base border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+          ></textarea>
+        </div>
+
+        <div class="flex justify-end mt-8 gap-3">
+          <app-button variant="secondary" (click)="isOpenCreateModal = false">
+            Cancel
+          </app-button>
+          <app-button variant="primary" type="submit" (click)="handleSave()">
+            Register New Teacher
+          </app-button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

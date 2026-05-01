@@ -1,0 +1,36 @@
+<div
+  class="bg-gray-800 text-white h-full transition-all duration-300 shadow-xl md:shadow-none"
+  [class.w-64]="!collapsed || isMobileMenuOpen"
+  [class.w-16]="collapsed && !isMobileMenuOpen"
+>
+  <div class="p-4">
+    <h2
+      class="text-xl font-bold"
+      [class.hidden]="collapsed && !isMobileMenuOpen"
+    >
+      UniManage
+    </h2>
+  </div>
+  <nav class="mt-8">
+    <ul class="space-y-2">
+      <li *ngFor="let item of menuItems">
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="bg-gray-700"
+          class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-200 rounded-lg mx-2"
+          [class.justify-center]="collapsed && !isMobileMenuOpen"
+          [class.px-2]="collapsed && !isMobileMenuOpen"
+        >
+          <span
+            class="text-lg mr-3"
+            [class.mr-0]="collapsed && !isMobileMenuOpen"
+            >{{ item.icon }}</span
+          >
+          <span [class.hidden]="collapsed && !isMobileMenuOpen">{{
+            item.label
+          }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
